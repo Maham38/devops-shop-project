@@ -1,0 +1,37 @@
+# Helm values for kube-prometheus-stack (Prometheus + Grafana + kube-state-metrics)
+alertmanager:
+  enabled: false
+nodeExporter:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+grafana:
+  adminPassword: admin123          # lab only - change it
+  service:
+    type: NodePort
+    nodePort: 32000
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard     # ConfigMaps with this label are loaded as dashboards
+
+prometheus:
+  service:
+    type: NodePort
+    nodePort: 32090
+  prometheusSpec:
+    scrapeInterval: 15s
+    retention: 12h
+    serviceMonitorSelectorNilUsesHelmValues: false   # pick up ServiceMonitors from any namespace
+    podMonitorSelectorNilUsesHelmValues: false
+    resources:
+      requests:
+        cpu: 100m
+        memory: 400Mi

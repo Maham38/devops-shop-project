@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Mini Shop</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+    .ok { background: #e6f4ea; border: 1px solid #1e8e3e; padding: .6rem; }
+    .error { background: #fce8e6; border: 1px solid #d93025; padding: .6rem; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: .4rem; text-align: left; }
+    footer { margin-top: 2rem; color: #777; font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <h1>Mini Shop</h1>
+  {% if msg %}<div id="message" class="{{ level }}">{{ msg }}</div>{% endif %}
+
+  <h2>Products</h2>
+  <ul id="product-list">
+    {% for p in products %}
+    <li data-id="{{ p.id }}">{{ p.name }} - ${{ '%.2f'|format(p.price) }} (stock: {{ p.stock }})</li>
+    {% endfor %}
+  </ul>
+
+  <h2>Place an order</h2>
+  <form id="order-form" method="post" action="/order">
+    <select id="product" name="product_id">
+      {% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+    </select>
+    <input id="quantity" name="quantity" type="number" min="1" value="1">
+    <button id="place-order" type="submit">Place order</button>
+  </form>
+
+  <h2>Recent orders</h2>
+  <table id="orders">
+    <thead><tr><th>#</th><th>Product</th><th>Qty</th><th>Total</th></tr></thead>
+    <tbody>
+      {% for o in orders %}
+      <tr><td>{{ o.id }}</td><td>{{ o.product_name }}</td><td>{{ o.quantity }}</td><td>${{ '%.2f'|format(o.total) }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <footer>Version: <span id="version">{{ version }}</span></footer>
+</body>
+</html>

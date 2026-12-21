@@ -1,0 +1,7 @@
+build/
+results/
+reports/
+__pycache__/
+*.pyc
+*.db
+.pytest_cache/

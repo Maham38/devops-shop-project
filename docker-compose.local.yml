@@ -1,0 +1,5 @@
+# Local development only: publish the frontend on http://localhost:5001
+services:
+  frontend:
+    ports:
+      - "5001:5000"

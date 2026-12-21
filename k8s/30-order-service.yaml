@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-service
+  namespace: shop
+  labels: {app: order-service}
+spec:
+  # 'replicas' is intentionally omitted for deployments managed by an HPA
+  selector:
+    matchLabels: {app: order-service}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0     # zero-downtime rolling update
+  template:
+    metadata:
+      labels: {app: order-service}
+    spec:
+      containers:
+        - name: order-service
+          image: __DOCKERHUB_USER__/shop-order:__IMAGE_TAG__
+          ports:
+            - name: http
+              containerPort: 5000
+          env:
+            - name: DB_USER
+              valueFrom: {secretKeyRef: {name: db-credentials, key: username}}
+            - name: DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: db-credentials, key: password}}
+            - name: DATABASE_URL
+              value: "postgresql://$(DB_USER):$(DB_PASSWORD)@postgres:5432/orderdb"
+            - name: PRODUCT_SERVICE_URL
+              value: http://product-service
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 40
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 300m, memory: 256Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: order-service
+  namespace: shop
+  labels:
+    app: order-service
+    metrics: enabled        # selected by the Prometheus ServiceMonitor
+spec:
+  selector: {app: order-service}
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

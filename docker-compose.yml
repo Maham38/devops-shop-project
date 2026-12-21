@@ -1,0 +1,47 @@
+# Used by (a) the Jenkins functional-test stage and (b) local testing.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: shop123
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  product:
+    build: ./services/product-service
+    image: ${PRODUCT_IMAGE:-shop-product:local}
+    environment:
+      DATABASE_URL: postgresql://shop:shop123@db:5432/productdb
+    depends_on:
+      db:
+        condition: service_healthy
+
+  order:
+    build: ./services/order-service
+    image: ${ORDER_IMAGE:-shop-order:local}
+    environment:
+      DATABASE_URL: postgresql://shop:shop123@db:5432/orderdb
+      PRODUCT_SERVICE_URL: http://product:5000
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./services/frontend
+    image: ${FRONTEND_IMAGE:-shop-frontend:local}
+    environment:
+      PRODUCT_SERVICE_URL: http://product:5000
+      ORDER_SERVICE_URL: http://order:5000
+    depends_on:
+      - product
+      - order
+
+  selenium:
+    image: selenium/standalone-chrome:latest
+    shm_size: 2g

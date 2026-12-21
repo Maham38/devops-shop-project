@@ -1,0 +1,18 @@
+# Tells Prometheus to scrape /metrics of every Service labelled metrics=enabled in namespace "shop"
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: shop-services
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [shop]
+  selector:
+    matchLabels:
+      metrics: enabled
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
