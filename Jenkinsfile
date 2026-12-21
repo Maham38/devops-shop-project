@@ -18,7 +18,8 @@ pipeline {
     }
 
     environment {
-        DOCKERHUB_USER  = 'maham2238'      // <-- CHANGE THIS
+                credentialsId: 'dockerhub-credentials',
+               DOCKERHUB_USER  = 'maham2238'      // <-- CHANGE THIS
         IMAGE_TAG       = "${BUILD_NUMBER}"
         COMPOSE_PROJECT = "shop-${BUILD_NUMBER}"
     }
