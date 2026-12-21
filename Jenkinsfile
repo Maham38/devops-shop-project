@@ -18,10 +18,9 @@ pipeline {
     }
 
     environment {
-                credentialsId: 'dockerhub-credentials',
                DOCKERHUB_USER  = 'maham2238'      // <-- CHANGE THIS
-        IMAGE_TAG       = "${BUILD_NUMBER}"
-        COMPOSE_PROJECT = "shop-${BUILD_NUMBER}"
+               IMAGE_TAG       = "${BUILD_NUMBER}"
+               COMPOSE_PROJECT = "shop-${BUILD_NUMBER}"
     }
 
     stages {
@@ -104,7 +103,7 @@ pipeline {
                     docker build -t $DOCKERHUB_USER/shop-frontend:$IMAGE_TAG -t $DOCKERHUB_USER/shop-frontend:latest \
                                  --build-arg APP_VERSION=$IMAGE_TAG services/frontend
                 '''
-                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds',
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials',
                                                   usernameVariable: 'DH_USER',
                                                   passwordVariable: 'DH_PASS')]) {
                     sh '''
@@ -156,7 +155,7 @@ pipeline {
             steps {
                 sh '''
                     set -e
-                    minikube status >/dev/null 2>&1 || minikube start --driver=docker --cpus=3 --memory=6144
+                    minikube status >/dev/null 2>&1 || minikube start --driver=docker --cpus=2 --memory=6144
                     minikube addons enable metrics-server
 
                     # put the real image names/tags into the manifests
